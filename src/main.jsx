@@ -5,6 +5,7 @@ import './fonts.css';
 import './styles.css';
 import './intro.css';
 import './premium.css';
+import './auth.css';
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
