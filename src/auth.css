@@ -48,6 +48,7 @@
 @keyframes auth-spin-rev { to { transform: rotate(-360deg); } }
 
 .auth-clock {
+  --tick-offset: -104px;
   position: absolute; z-index: 3; left: 50%; top: 34%;
   width: 232px; height: 232px; margin: -116px 0 0 -116px; border-radius: 50%;
   background: color-mix(in srgb, var(--obsidian) 42%, transparent);
@@ -60,6 +61,7 @@
   position: absolute; left: calc(50% - 1px); top: 50%; width: 2px; height: 11px;
   border-radius: 2px; background: color-mix(in srgb, var(--champagne) 80%, transparent);
   transform-origin: 50% 0;
+  transform: rotate(var(--tick-angle, 0deg)) translateY(var(--tick-offset, -104px));
 }
 .auth-hand {
   position: absolute; left: 50%; bottom: 50%; border-radius: 999px;
@@ -305,17 +307,35 @@
 /* ---- Responsive ---- */
 @media (max-width: 980px) {
   .auth-shell { grid-template-columns: 1fr; }
-  .auth-visual { min-height: 430px; }
-  .auth-clock { top: 42%; width: 196px; height: 196px; margin: -98px 0 0 -98px; }
-  .auth-clock-tick { transform-origin: 50% 0; }
-  .orbit-a { top: 42%; width: 256px; height: 256px; margin: -128px 0 0 -128px; }
-  .orbit-b { top: 42%; width: 332px; height: 332px; margin: -166px 0 0 -166px; }
-  .auth-visual-copy { padding: 30px 28px; }
+  .auth-visual {
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    min-height: 0; padding: 244px 30px 30px;
+  }
+  .auth-clock { top: 112px; width: 196px; height: 196px; margin: -98px 0 0 -98px; --tick-offset: -86px; }
+  .orbit-a { top: 112px; width: 256px; height: 256px; margin: -128px 0 0 -128px; }
+  .orbit-b { top: 112px; width: 332px; height: 332px; margin: -166px 0 0 -166px; }
+  .auth-visual-copy { position: relative; left: auto; right: auto; bottom: auto; z-index: 4; width: 100%; padding: 0; }
+  .auth-visual-title { font-size: clamp(36px, 6vw, 46px); margin: 10px 0 12px; }
+  .auth-visual-sub { max-width: 40ch; margin-left: auto; margin-right: auto; }
 }
 @media (max-width: 480px) {
-  .auth-shell { border-radius: 28px; }
-  .auth-visual { min-height: 380px; }
-  .auth-card { padding: 28px 22px 34px; }
+  .auth-section { padding-top: 24px; }
+  .auth-shell { border-radius: 24px; }
+  .auth-visual { padding: 216px 20px 26px; }
+  .auth-clock { top: 98px; width: 176px; height: 176px; margin: -88px 0 0 -88px; --tick-offset: -76px; }
+  .auth-clock-tick { width: 2px; height: 9px; }
+  .orbit-a { top: 98px; width: 228px; height: 228px; margin: -114px 0 0 -114px; }
+  .orbit-b { top: 98px; width: 284px; height: 284px; margin: -142px 0 0 -142px; }
+  .auth-visual-title { font-size: clamp(34px, 9vw, 40px); line-height: 1.02; }
+  .auth-visual-sub { max-width: 33ch; font-size: 14px; line-height: 1.55; }
+  .auth-card { padding: 24px 18px 28px; }
+  .auth-steps { margin-bottom: 26px; }
+  .auth-title { font-size: clamp(34px, 9.5vw, 42px); }
+  .auth-sub { font-size: 14px; margin: 10px 0 22px; }
+  .auth-toggle { margin-bottom: 24px; }
+  .auth-toggle button { font-size: 11px; letter-spacing: 0.1em; }
+  .auth-submit { min-height: 54px; font-size: 10.5px; letter-spacing: 0.11em; }
+  .auth-fine { font-size: 12px; }
   .otp-boxes { gap: 7px; }
   .otp-box { height: 58px; border-radius: 16px; font-size: 25px; }
   .auth-step-dot small { font-size: 9px; letter-spacing: 0.08em; }
