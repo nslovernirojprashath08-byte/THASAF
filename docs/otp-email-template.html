@@ -1,0 +1,23 @@
+<!-- THASAF OTP email — paste into Supabase → Authentication → Email Templates
+     (Magic Link, and Confirm signup if shown). {{ .Token }} is the 6-digit code. -->
+<div style="margin:0;padding:40px 16px;background:#0B0B0B;font-family:Georgia,'Times New Roman',serif;">
+  <div style="max-width:520px;margin:0 auto;background:#141210;border:1px solid #D4AF37;border-radius:28px;padding:44px 40px;text-align:center;">
+    <p style="margin:0 0 6px;font-size:30px;letter-spacing:10px;color:#F5E6C8;">THASAF</p>
+    <p style="margin:0 0 34px;font-family:Helvetica,Arial,sans-serif;font-size:10px;letter-spacing:4px;color:#D4AF37;">BEYOND THE ORDINARY</p>
+    <h1 style="margin:0 0 14px;font-size:28px;font-weight:normal;color:#F5E6C8;">Your verification code</h1>
+    <p style="margin:0 0 30px;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.7;color:#CFC4AC;">
+      Enter this code on the THASAF account page to finish signing in.
+      It expires in 5 minutes.
+    </p>
+    <p style="margin:0 auto 30px;display:inline-block;padding:18px 34px;border:1px dashed #D4AF37;border-radius:999px;font-size:34px;letter-spacing:12px;color:#D4AF37;">
+      {{ .Token }}
+    </p>
+    <p style="margin:0;font-family:Helvetica,Arial,sans-serif;font-size:13px;line-height:1.7;color:#8A8171;">
+      Didn't request this? You can safely ignore this email —<br />
+      nobody can sign in without the code.
+    </p>
+  </div>
+  <p style="max-width:520px;margin:22px auto 0;text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:2px;color:#6A0D1B;">
+    THASAF · PREMIUM WATCHES · SRI LANKA
+  </p>
+</div>
