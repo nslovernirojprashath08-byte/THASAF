@@ -123,6 +123,96 @@ function MagneticButton({ children, onClick, className = '' }) {
   );
 }
 
+/* Page shift: a curtain with a gold seam names the destination while the
+   outgoing page leaves and the incoming one rises into place. Mounted with a
+   fresh key per navigation so the CSS sweep replays; never on first paint. */
+const ROUTE_LABELS = {
+  '/': ['Home', 'The house'],
+  '/shop': ['Shop', 'Every watch'],
+  '/cart': ['Your bag', 'Ready when you are'],
+  '/checkout': ['Checkout', 'Nearly yours'],
+  '/wishlist': ['Wishlist', 'Saved pieces'],
+  '/about': ['The house', 'Since Colombo'],
+  '/contact': ['Contact', 'We answer'],
+  '/faq': ['Care', 'Delivery & returns'],
+};
+const routeLabel = (path) => {
+  if (path.startsWith('/product/')) return ['Product', 'A closer look'];
+  return ROUTE_LABELS[path] || ['THASAF', 'Beyond the Ordinary'];
+};
+
+function RouteCurtain({ seq, path }) {
+  if (!seq) return null;
+  const [title, sub] = routeLabel(path);
+  return (
+    <div className="route-curtain" key={seq} aria-hidden="true">
+      <span className="route-curtain-label"><span><i>{sub}</i>{title}</span></span>
+    </div>
+  );
+}
+
+/** Pointer-lit controls: buttons bloom from the cursor, cards tilt toward it. */
+function usePointerLighting(enabled) {
+  useEffect(() => {
+    if (!enabled) return undefined;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return undefined;
+    let raf = 0;
+    let btn = null;
+    const frame = () => {
+      raf = 0;
+      if (!btn) return;
+      const r = btn.getBoundingClientRect();
+      btn.style.setProperty('--mx', `${btn._mx - r.left}px`);
+      btn.style.setProperty('--my', `${btn._my - r.top}px`);
+    };
+    const onMove = (e) => {
+      const target = e.target instanceof Element ? e.target : null;
+      const nextBtn = target && target.closest('.btn');
+      if (nextBtn) {
+        nextBtn._mx = e.clientX; nextBtn._my = e.clientY;
+        if (btn !== nextBtn) { btn = nextBtn; }
+        if (!raf) raf = requestAnimationFrame(frame);
+      } else if (btn) { btn = null; }
+      const card = target && target.closest('.card');
+      if (card) {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
+        card.style.setProperty('--px', `${(px * 100).toFixed(1)}%`);
+        card.style.setProperty('--py', `${(py * 100).toFixed(1)}%`);
+        card.style.setProperty('--ry', `${((px - 0.5) * 5).toFixed(2)}deg`);
+        card.style.setProperty('--rx', `${((0.5 - py) * 4).toFixed(2)}deg`);
+      }
+    };
+    const onLeaveCard = (e) => {
+      const target = e.target instanceof Element ? e.target : null;
+      const card = target && target.closest('.card');
+      if (card) { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); }
+    };
+    const onDown = (e) => {
+      const target = e.target instanceof Element ? e.target : null;
+      const el = target && target.closest('.btn');
+      if (!el || el.disabled) return;
+      const r = el.getBoundingClientRect();
+      const ring = document.createElement('span');
+      ring.className = 'ripple';
+      ring.style.setProperty('--rx', `${((e.clientX - r.left) / r.width) * 100}%`);
+      ring.style.setProperty('--ry', `${((e.clientY - r.top) / r.height) * 100}%`);
+      el.appendChild(ring);
+      window.setTimeout(() => ring.remove(), 700);
+    };
+    document.addEventListener('pointermove', onMove, { passive: true });
+    document.addEventListener('pointerout', onLeaveCard, { passive: true });
+    document.addEventListener('pointerdown', onDown, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerout', onLeaveCard);
+      document.removeEventListener('pointerdown', onDown);
+    };
+  }, [enabled]);
+}
+
 function Monogram({ size = 30 }) {
   return (
     <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden="true">
@@ -241,12 +331,12 @@ function Header({ s, route }) {
         <div className="header-actions">
           <button type="button" className="icon-btn" onClick={() => go('/wishlist')} aria-label={`Wishlist, ${s.favourites.size} items`}>
             <Icon d={ICONS.heart} />
-            {s.favourites.size > 0 && <span className="count">{s.favourites.size}</span>}
+            {s.favourites.size > 0 && <span className="count" key={`fav-${s.favourites.size}`}>{s.favourites.size}</span>}
             <small>Wishlist</small>
           </button>
           <button type="button" className="icon-btn" onClick={() => go('/cart')} aria-label={`Cart, ${s.bagCount} items`}>
             <Icon d={ICONS.bag} />
-            {s.bagCount > 0 && <span className="count">{s.bagCount}</span>}
+            {s.bagCount > 0 && <span className="count" key={`bag-${s.bagCount}`}>{s.bagCount}</span>}
             <small>Cart</small>
           </button>
         </div>
@@ -1247,6 +1337,15 @@ export default function App() {
   const [compareOpen, setCompareOpen] = useState(false);
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(0);
+  const [navSeq, setNavSeq] = useState(0);
+  const lastPath = useRef(route.path);
+  usePointerLighting(!reduce);
+  useEffect(() => {
+    if (lastPath.current !== route.path) {
+      lastPath.current = route.path;
+      setNavSeq((n) => n + 1);
+    }
+  }, [route.path]);
 
   const onReveal = useCallback(() => setRevealed(true), []);
   const onIntroDone = useCallback(() => {
@@ -1351,13 +1450,14 @@ export default function App() {
       <a className="skip-link" href="#/shop">Skip to shop</a>
       <ScrollProgress />
       <Header s={s} route={route} />
+      {!reduce && <RouteCurtain seq={navSeq} path={route.path} />}
       <AnimatePresence mode="wait">
         <motion.main
           key={route.path}
-          initial={reduce ? false : { opacity: 0, transform: 'translateY(18px) scale(0.995)' }}
+          initial={reduce ? false : { opacity: 0, transform: 'translateY(34px) scale(0.988)' }}
           animate={{ opacity: 1, transform: 'translateY(0px) scale(1)' }}
-          exit={reduce ? { opacity: 0 } : { opacity: 0, transform: 'translateY(-12px) scale(0.997)' }}
-          transition={{ duration: reduce ? 0 : 0.5, ease: EXPO_OUT }}
+          exit={reduce ? { opacity: 0 } : { opacity: 0, transform: 'translateY(-16px) scale(0.994)' }}
+          transition={{ duration: reduce ? 0 : 0.72, ease: EXPO_OUT, opacity: { duration: reduce ? 0 : 0.45, ease: 'linear' } }}
         >
           {page}
         </motion.main>
