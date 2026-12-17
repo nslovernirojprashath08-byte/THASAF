@@ -1,0 +1,462 @@
+/* ============================================================
+   THASAF v5 — "Aurum" layer
+   A richer surface and motion pass laid over the v4 system:
+   cursor-reactive buttons, a choreographed page shift with a
+   gold-seam curtain, pointer-lit product cards, and a tighter
+   mobile rhythm. Transform / opacity / clip-path only; every
+   effect collapses under prefers-reduced-motion.
+   ============================================================ */
+
+:root {
+  --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.42, 0.64, 1);
+  --gold-edge: color-mix(in srgb, var(--gold) 46%, transparent);
+  --gold-wash: color-mix(in srgb, var(--gold) 14%, transparent);
+}
+
+/* Keep stray motion from creating sideways scroll without
+   breaking position: sticky (clip does not open a scroll box). */
+html, body { overflow-x: clip; }
+
+::selection { background: color-mix(in srgb, var(--gold) 72%, transparent); color: var(--obsidian); }
+
+@media (pointer: fine) {
+  html { scrollbar-color: color-mix(in srgb, var(--gold) 55%, transparent) var(--obsidian); scrollbar-width: thin; }
+  ::-webkit-scrollbar { width: 11px; }
+  ::-webkit-scrollbar-track { background: var(--obsidian); }
+  ::-webkit-scrollbar-thumb {
+    border-radius: 999px; border: 3px solid var(--obsidian);
+    background: linear-gradient(var(--gold), color-mix(in srgb, var(--gold) 45%, var(--burgundy)));
+  }
+}
+
+/* ------------------------------------------------------------
+   1. The page shift — a black curtain with a gold leading seam
+   sweeps over the old page, names the destination, lifts away.
+   ------------------------------------------------------------ */
+.route-curtain {
+  position: fixed; inset: 0; z-index: 210; pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 0%, color-mix(in srgb, var(--burgundy) 32%, transparent), transparent 70%),
+    linear-gradient(180deg, #0b0b0e, #060608);
+  transform: translateY(-101%);
+  animation: curtain-sweep 0.92s var(--ease-silk) both;
+  will-change: transform;
+}
+.route-curtain::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold) 22%, var(--champagne) 50%, var(--gold) 78%, transparent);
+  box-shadow: 0 0 26px 4px color-mix(in srgb, var(--gold) 45%, transparent);
+}
+.route-curtain-label {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-family: var(--serif); font-size: clamp(30px, 6vw, 54px); font-style: italic;
+  letter-spacing: 0.02em; color: var(--champagne);
+  opacity: 0; animation: curtain-label 0.92s var(--ease-silk) both;
+}
+.route-curtain-label i {
+  font-style: normal; display: block; text-align: center;
+  font-family: var(--sans); font-size: 10px; font-weight: 500;
+  letter-spacing: 0.42em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 14px;
+}
+@keyframes curtain-sweep {
+  0% { transform: translateY(-101%); }
+  26% { transform: translateY(0); }
+  62% { transform: translateY(0); }
+  100% { transform: translateY(101%); }
+}
+@keyframes curtain-label {
+  0%, 18% { opacity: 0; transform: translateY(10px); }
+  34%, 56% { opacity: 1; transform: translateY(0); }
+  70%, 100% { opacity: 0; transform: translateY(-8px); }
+}
+
+/* The incoming page rises into place as the seam passes */
+main { will-change: transform, opacity; }
+
+/* ------------------------------------------------------------
+   2. Buttons — the fill blooms from the pointer, the label
+   lifts, a sheen crosses once, and a press sends a soft ring out.
+   ------------------------------------------------------------ */
+.btn {
+  transition: transform 0.5s var(--ease-spring), box-shadow 0.55s var(--ease-silk),
+              color 0.3s var(--ease-ui), border-color 0.4s var(--ease-ui);
+  -webkit-user-select: none; user-select: none;
+}
+.btn span { transition: transform 0.45s var(--ease-spring); }
+
+@media (hover: hover) and (pointer: fine) {
+  .btn::before {
+    transform: none !important;
+    inset: -1px;
+    border-radius: inherit;
+    clip-path: circle(0% at var(--mx, 50%) var(--my, 130%));
+    transition: clip-path 0.62s var(--ease-silk);
+  }
+  .btn:hover::before { clip-path: circle(145% at var(--mx, 50%) var(--my, 50%)); }
+  .btn-gold:hover, .btn-dark:hover {
+    box-shadow: 0 22px 40px -20px color-mix(in srgb, var(--gold) 62%, transparent),
+                0 0 0 1px color-mix(in srgb, var(--champagne) 45%, transparent) inset;
+  }
+  .btn-outline:hover, .btn-outline-light:hover {
+    box-shadow: 0 20px 38px -22px color-mix(in srgb, var(--burgundy) 85%, transparent),
+                0 0 0 1px var(--gold-edge) inset;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:hover span { transform: translateY(-1px); letter-spacing: 0.195em; }
+  .btn:active { transform: translateY(0) scale(0.972); transition-duration: 0.12s; }
+  .btn:active span { transform: translateY(0) scale(0.99); }
+  .btn::after { opacity: 0; transition: transform 0.95s var(--ease-silk), opacity 0.35s var(--ease-ui); }
+  .btn:hover::after { opacity: 1; }
+}
+
+/* Press ring, injected on pointerdown */
+.btn .ripple {
+  position: absolute; top: var(--ry, 50%); left: var(--rx, 50%);
+  width: 260%; aspect-ratio: 1; border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.05);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.42), rgba(245, 230, 200, 0.18) 46%, transparent 68%);
+  pointer-events: none; z-index: 0;
+  animation: ripple-out 0.62s var(--ease-expo) forwards;
+}
+.btn-dark .ripple, .btn-gold .ripple {
+  background: radial-gradient(circle, rgba(11, 11, 14, 0.22), rgba(106, 13, 27, 0.16) 46%, transparent 68%);
+}
+@keyframes ripple-out {
+  to { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+
+/* Text links: the rule draws from the centre and the arrow glides */
+.text-link::after { transform-origin: center; transition: transform 0.42s var(--ease-silk); }
+.text-link:hover::after { transform: scaleX(1); }
+.text-link { transition: color 0.3s var(--ease-ui), letter-spacing 0.4s var(--ease-silk); }
+.text-link:hover { letter-spacing: 0.175em; }
+
+/* Icon buttons + count badges */
+.icon-btn svg { transition: transform 0.55s var(--ease-spring); }
+@media (hover: hover) and (pointer: fine) {
+  .icon-btn:hover svg { transform: translateY(-2px) scale(1.09); }
+}
+.icon-btn:active svg { transform: scale(0.9); }
+.count { animation: count-pop 0.6s var(--ease-spring) both; box-shadow: 0 0 0 3px color-mix(in srgb, var(--obsidian) 55%, transparent); }
+@keyframes count-pop {
+  0% { transform: scale(0.35); }
+  58% { transform: scale(1.34); }
+  100% { transform: scale(1); }
+}
+
+/* Nav: gold rule sweeps out from the centre, label lifts */
+.nav-inner a::after {
+  left: 50%; right: 50%; bottom: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold) 30%, var(--champagne) 50%, var(--gold) 70%, transparent);
+  transform: none;
+  transition: left 0.45s var(--ease-silk), right 0.45s var(--ease-silk), opacity 0.3s;
+  opacity: 0;
+}
+.nav-inner a:hover::after, .nav-inner a.active::after { left: -2px; right: -2px; opacity: 1; }
+.nav-inner a.active::after { height: 2px; }
+
+/* Chips pop like a card being laid down */
+.chip { transition: transform 0.45s var(--ease-spring), background-color 0.32s var(--ease-ui), color 0.32s var(--ease-ui), border-color 0.32s var(--ease-ui), box-shadow 0.5s var(--ease-silk); }
+@media (hover: hover) and (pointer: fine) { .chip:hover { transform: translateY(-2px); } }
+.chip:active { transform: scale(0.955); }
+.chip.active { box-shadow: 0 16px 30px -18px color-mix(in srgb, var(--gold) 80%, transparent); }
+
+/* Gallery thumbs ring the chosen view */
+.gallery-thumbs button { transition: opacity 0.35s var(--ease-ui), transform 0.45s var(--ease-spring), box-shadow 0.45s var(--ease-silk), border-color 0.35s; }
+.gallery-thumbs button.active {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 70%, transparent), 0 14px 26px -16px #000;
+}
+
+/* Quantity steppers */
+.qty button { transition: transform 0.4s var(--ease-spring), color 0.3s var(--ease-ui), opacity 0.3s; }
+@media (hover: hover) and (pointer: fine) { .qty button:hover { transform: scale(1.22); color: var(--gold); opacity: 1; } }
+.qty button:active { transform: scale(0.9); }
+
+/* ------------------------------------------------------------
+   3. Product cards — lift, tilt with the pointer, lit gold edge
+   ------------------------------------------------------------ */
+.card { position: relative; transform-style: preserve-3d; }
+.card::before {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(240px circle at var(--px, 50%) var(--py, 0%), color-mix(in srgb, var(--gold) 16%, transparent), transparent 62%);
+  opacity: 0; transition: opacity 0.45s var(--ease-ui);
+}
+.card::after {
+  content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  border-radius: inherit; padding: 1px;
+  background: linear-gradient(140deg, color-mix(in srgb, var(--gold) 62%, transparent), transparent 34%, transparent 66%, color-mix(in srgb, var(--gold) 34%, transparent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0; transition: opacity 0.55s var(--ease-silk);
+}
+@media (hover: hover) and (pointer: fine) {
+  .card:hover::before { opacity: 1; }
+  .card:hover::after { opacity: 1; }
+  .card:hover {
+    transform: translateY(-8px) perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.5s var(--ease-silk), border-color 0.5s var(--ease-silk), box-shadow 0.6s var(--ease-silk);
+    box-shadow: 0 30px 50px -34px #000;
+  }
+  .card:hover .card-actions { transform: translateY(-2px); }
+}
+.card-actions { transition: transform 0.5s var(--ease-spring); }
+.card .sale-flag, .card .card-class { z-index: 3; }
+.fav { z-index: 4; }
+
+/* Category tiles and panels share the gold lighting */
+.class-panel, .category-tile a { position: relative; }
+.class-panel::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(70% 90% at 88% 0%, color-mix(in srgb, var(--gold) 12%, transparent), transparent 70%);
+  opacity: 0; transition: opacity 0.6s var(--ease-silk);
+}
+.class-panel:hover::after { opacity: 1; }
+
+/* ------------------------------------------------------------
+   4. Surface polish — gold hairlines, richer headings, calmer
+   rhythm between sections.
+   ------------------------------------------------------------ */
+.section-head h2, .hero h1, .about-hero h1 { text-wrap: balance; }
+.section-head p, .hero-sub { text-wrap: pretty; }
+.kicker { letter-spacing: 0.3em; }
+
+/* Footer: a fixed gold hairline that fades at both ends */
+.site-footer { position: relative; }
+.site-footer::before {
+  content: ''; position: absolute; top: 0; left: 8%; right: 8%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-edge) 30%, color-mix(in srgb, var(--gold) 62%, transparent) 50%, var(--gold-edge) 70%, transparent);
+}
+
+/* Sticky buy bar: a slow gold breath on the primary action */
+.sticky-buy .btn::after { opacity: 1; animation: sticky-sheen 4.5s ease-in-out infinite; }
+@keyframes sticky-sheen {
+  0%, 62% { transform: skewX(-18deg) translateX(-160%); }
+  92%, 100% { transform: skewX(-18deg) translateX(340%); }
+}
+
+/* ------------------------------------------------------------
+   5. Mobile — tighter type scale, thumb-sized controls, and
+   safe clearance for the floating bars.
+   ------------------------------------------------------------ */
+@media (max-width: 860px) {
+  .hero h1 { font-size: clamp(46px, 14vw, 66px); line-height: 0.99; }
+  .section { padding-top: 52px; padding-bottom: 52px; }
+  .section-head { margin-bottom: 26px; }
+  .btn { min-height: 52px; }
+  .btn-small { min-height: 44px; }
+  .fav { width: 44px; height: 44px; font-size: 18px; }
+  .qty button { min-width: 44px; min-height: 44px; }
+  .gallery-thumbs button { width: 76px; height: 76px; }
+  .icon-btn small { display: none; }
+  .text-link { min-height: 44px; display: inline-flex; align-items: center; }
+  .drawer-close, .tray-clear, .remove-btn, .back-to-top { min-width: 44px; min-height: 44px; }
+  .bottom-nav a { gap: 2px; }
+  .bottom-nav a:active { transform: scale(0.93); }
+  .bottom-nav a.active { box-shadow: 0 14px 26px -14px color-mix(in srgb, var(--gold) 75%, transparent); }
+  .marquee-track { animation-duration: 26s; }
+}
+
+@media (max-width: 430px) {
+  .container { padding-left: 16px; padding-right: 16px; }
+  .hero, .about-hero, .gift-band, .trust-bar, .section-alt { margin-left: 10px; margin-right: 10px; }
+  .hero h1 { font-size: clamp(42px, 13.4vw, 58px); }
+  .card-body { padding: 13px; }
+  .card-actions { gap: 8px; }
+  .sticky-buy .btn { padding: 14px 20px; }
+  .footer-news .btn { min-height: 52px; }
+}
+
+/* ------------------------------------------------------------
+   6. Stillness — everything above collapses when motion is off
+   ------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .route-curtain { display: none; }
+  .btn::before, .btn::after, .card::before, .card::after { transition: none !important; }
+  .btn:hover, .btn:active, .card:hover, .chip:hover, .chip:active,
+  .icon-btn:hover svg, .qty button:hover, .gallery-thumbs button.active { transform: none !important; }
+  .btn .ripple { display: none; }
+  .count { animation: none; }
+  .sticky-buy .btn::after { animation: none; opacity: 0; }
+  .btn:hover span { letter-spacing: 0.18em; }
+  .text-link:hover { letter-spacing: 0.16em; }
+}
+
+/* ------------------------------------------------------------
+   7. Fine detail — serif price, quieter secondary action,
+   framed imagery, tap targets that fit a thumb.
+   ------------------------------------------------------------ */
+.page-head h1 { display: inline-block; }
+.page-head h1::after {
+  content: ''; display: block; width: 68px; height: 1px; margin-top: 16px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+  animation: head-rule 0.9s var(--ease-silk) 0.1s both;
+}
+@keyframes head-rule { from { transform: scaleX(0); transform-origin: left; } to { transform: scaleX(1); transform-origin: left; } }
+
+/* Imagery sits in the dark like a display case */
+.card-media::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.45), inset 0 -46px 60px -34px rgba(0, 0, 0, 0.8);
+}
+.gallery-main::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.35);
+}
+
+/* Price reads in the display serif; the old price steps back */
+.product-price-lg, .cart-total strong, .summary-total strong {
+  font-family: var(--serif); font-weight: 600; letter-spacing: 0.01em;
+}
+.product-price-lg { font-size: clamp(32px, 3.2vw, 40px); }
+.product-price-lg s { font-family: var(--sans); font-size: 18px; }
+
+/* Hierarchy in the bag row: outline to add, solid to buy */
+.buy-row .btn-dark {
+  background: transparent; color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold-edge);
+}
+.buy-row .btn-dark::before { background: var(--gold); }
+@media (hover: hover) and (pointer: fine) {
+  .buy-row .btn-dark:hover { color: var(--obsidian); box-shadow: inset 0 0 0 1px var(--gold); }
+}
+
+@media (max-width: 860px) {
+  .header-search button { min-height: 44px; padding: 10px 20px; }
+  .hero-visual figcaption button { min-height: 44px; display: inline-flex; align-items: center; }
+  .card-body h3 button { min-height: 46px; display: flex; align-items: center; }
+  .compare-btn { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+  .card-media .card-img-btn { min-height: 44px; }
+  .card-actions .btn { min-height: 46px; }
+  .fav { width: 46px; height: 46px; }
+  .breadcrumbs { padding-top: 18px; row-gap: 2px; }
+  .breadcrumbs a { min-height: 44px; display: inline-flex; align-items: center; }
+  .product-secondary { gap: 22px; }
+  .product-secondary button { min-height: 44px; display: inline-flex; align-items: center; }
+  .nav-sale { min-width: 44px; justify-content: center; }
+  .page-head h1::after { margin-top: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-head h1::after { animation: none; }
+}
+
+/* Frosted header reads cleaner once the page is scrolled */
+.site-header.scrolled {
+  background: var(--obsidian);
+  box-shadow: 0 1px 0 0 color-mix(in srgb, var(--gold) 16%, transparent), 0 18px 40px -30px #000;
+}
+
+/* The back-to-top pill steps above the sticky buy bar on product pages */
+@media (max-width: 860px) {
+  .page:has(.sticky-buy) .back-to-top { bottom: calc(176px + env(safe-area-inset-bottom)); }
+  .page:has(.sticky-buy) { padding-bottom: 86px; }
+}
+
+/* Card actions keep their words on one line on a phone */
+@media (max-width: 600px) {
+  .card-actions { flex-wrap: wrap; gap: 4px 14px; }
+  .card-actions .btn { flex: 1 0 100%; font-size: 11px; letter-spacing: 0.16em; }
+  .card-actions .compare-btn { flex: 1 0 100%; justify-content: center; }
+}
+
+/* ------------------------------------------------------------
+   8. Compact mobile scale — the owner asked for a smaller,
+   lighter touch on a phone. Everything steps down together so
+   the rhythm stays consistent, thumb reach stays easy.
+   ------------------------------------------------------------ */
+@media (max-width: 860px) {
+  body { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+  .container { padding-left: 16px; padding-right: 16px; }
+
+  .btn { min-height: 44px; padding: 11px 20px; font-size: 11.5px; letter-spacing: 0.15em; }
+  .btn-small { min-height: 38px; padding: 8px 16px; font-size: 10.5px; }
+  .hero-ctas .btn { min-height: 46px; }
+  .header-search button { min-height: 40px; padding: 8px 18px; }
+  .hero-visual figcaption button { min-height: 40px; }
+
+  .chip { min-height: 38px; padding: 9px 18px; font-size: 12px; letter-spacing: 0.06em; }
+  .filters-toggle { min-height: 42px; font-size: 12.5px; }
+  .filter-option { padding: 10px 0; font-size: 14.5px; }
+  .shop-toolbar select { min-height: 42px; font-size: 14.5px; }
+
+  .fav { width: 38px; height: 38px; font-size: 15px; }
+  .card-actions .btn { min-height: 40px; padding: 10px 12px; font-size: 10.5px; letter-spacing: 0.14em; }
+  .card-actions .compare-btn { min-height: 34px; font-size: 9.5px; }
+  .card-body { padding: 11px; }
+  .card-body h3 { font-size: 14.5px; }
+  .card-body h3 button { min-height: 34px; }
+  .card-price { font-size: 15px; }
+  .card-instalment { font-size: 10.5px; }
+  .card-class { font-size: 9px; letter-spacing: 0.14em; }
+  .card-features { font-size: 11px; }
+
+  .qty button { min-width: 38px; min-height: 38px; font-size: 16px; }
+  .buy-row .btn, .buy-row .qty { min-height: 46px; }
+  .summary-card .btn { min-height: 46px; }
+  .product-secondary button { min-height: 38px; font-size: 12px; }
+  .accordion > button { min-height: 48px; }
+  .gallery-thumbs button { width: 62px; height: 62px; }
+  .product-price-lg { font-size: 28px; }
+  .product-price-lg s { font-size: 15px; }
+
+  .sticky-buy { padding: 7px 7px 7px 18px; }
+  .sticky-buy .btn { min-height: 42px; padding: 10px 18px; font-size: 11px; }
+  .sticky-buy-price strong { font-size: 15px; }
+  .sticky-buy-price small { font-size: 10px; }
+
+  .bottom-nav { left: 12px; right: 12px; padding: 6px 4px; }
+  .bottom-nav a { min-height: 44px; gap: 1px; }
+  .bottom-nav small { font-size: 9px; }
+  .bottom-nav svg { width: 18px; height: 18px; }
+
+  .section { padding-top: 44px; padding-bottom: 44px; }
+  .section-head { margin-bottom: 22px; }
+  .hero-grid { padding-top: 40px; padding-bottom: 40px; gap: 30px; }
+  .hero h1 { font-size: clamp(40px, 12.4vw, 56px); }
+  .hero-sub { font-size: 15px; }
+  .hero-visual img { height: 46svh; }
+  .page-head { padding-top: 20px; padding-bottom: 26px; }
+  .page-head h1 { font-size: clamp(32px, 9vw, 44px); }
+  .page-head p { font-size: 13px; }
+  .class-panel { padding: 24px 20px; }
+  .pay-option { padding: 15px; min-height: 56px; }
+  .form-card, .summary-card { padding: 22px 18px; }
+  .footer-grid { padding-top: 46px; padding-bottom: 36px; }
+  .site-footer { font-size: 13px; }
+  .announce { font-size: 9.5px; padding: 7px 16px; margin-top: 9px; }
+  .logo-text { font-size: 20px; }
+  .header-main { padding-top: 10px; padding-bottom: 10px; }
+  .mobile-search input { font-size: 15px; padding: 9px 0; }
+  .toast, .compare-tray { bottom: calc(88px + env(safe-area-inset-bottom)); font-size: 12.5px; }
+  .back-to-top { bottom: calc(88px + env(safe-area-inset-bottom)); width: 42px; height: 42px; font-size: 17px; }
+  .page:has(.sticky-buy) .back-to-top { bottom: calc(150px + env(safe-area-inset-bottom)); }
+  .page:has(.sticky-buy) { padding-bottom: 96px; }
+}
+
+@media (max-width: 430px) {
+  .btn { padding: 10px 18px; font-size: 11px; }
+  .hero h1 { font-size: clamp(38px, 11.8vw, 50px); }
+  .card-body { padding: 10px; }
+  .card-body h3 { font-size: 13.5px; }
+  .sticky-buy .btn { padding: 10px 16px; }
+}
+
+/* Product page: the floating bars read as one tray, and content fades
+   out beneath them instead of showing through the gap. */
+@media (max-width: 860px) {
+  .sticky-buy { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .page:has(.sticky-buy)::after {
+    content: ''; position: fixed; left: 0; right: 0; bottom: 0;
+    height: calc(160px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top,
+      var(--obsidian) 34%,
+      color-mix(in srgb, var(--obsidian) 72%, transparent) 64%,
+      transparent);
+    pointer-events: none; z-index: 95;
+  }
+  .page:has(.sticky-buy) .back-to-top { bottom: calc(136px + env(safe-area-inset-bottom)); }
+}
