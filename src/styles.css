@@ -29,7 +29,7 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: auto; }
 body {
   margin: 0;
   background: var(--paper);
@@ -594,20 +594,12 @@ body { overflow-x: clip; }
   transform-origin: left;
 }
 
-/* Header settles as you scroll: banner folds away, bar compacts */
+/* Header stays one fixed height while scrolling. Collapsing the banner
+   or compacting padding mid-scroll reflowed the whole page (the
+   shrink/expand bounce) and let sticky/fixed layers overlap, so the
+   scrolled state now changes colour only — never geometry. */
 .site-header { transition: background-color 0.45s var(--ease-expo); }
-.announce {
-  transition: opacity 0.45s var(--ease-expo), transform 0.45s var(--ease-expo),
-              margin 0.45s var(--ease-expo), padding 0.45s var(--ease-expo);
-  overflow: hidden; max-height: 60px;
-}
-.site-header.scrolled .announce {
-  opacity: 0; transform: translateY(-8px) scale(0.985);
-  margin-top: 0; margin-bottom: -38px; padding-top: 0; padding-bottom: 0;
-  pointer-events: none;
-}
-.header-main { transition: padding 0.45s var(--ease-expo); }
-.site-header.scrolled .header-main { padding-top: 10px; padding-bottom: 10px; }
+.announce { overflow: hidden; }
 
 /* Hero aurora glows drifting behind the copy */
 .hero { position: relative; }
@@ -670,8 +662,8 @@ body { overflow-x: clip; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 
 /* Richer scroll reveals */
-.reveal { transform: translateY(30px) scale(0.985); }
-.reveal.is-visible { transform: translateY(0) scale(1); }
+.reveal { transform: translateY(30px); }
+.reveal.is-visible { transform: translateY(0); }
 .kicker { position: relative; display: inline-block; padding-bottom: 10px; }
 .kicker::after {
   content: ''; position: absolute; left: 0; bottom: 0; height: 1px; width: 100%;
