@@ -343,57 +343,104 @@
 }
 
 /* Mobile account card: keep only the members label and let the live clock read as a soft glass backdrop. */
+/* Mobile account card: keep only the members label and let the live clock read as a soft glass backdrop. */
 @media (max-width: 600px) {
-  .auth-shell { background: transparent; }
+  .auth-shell {
+    position: relative;
+    display: block;
+    padding-top: 64px;
+    background: transparent;
+  }
+
   .auth-card {
     background: color-mix(in srgb, var(--obsidian) 68%, transparent);
     backdrop-filter: blur(1px);
     -webkit-backdrop-filter: blur(1px);
   }
+
   .auth-visual {
+    position: absolute;
+    inset: 0;
     display: block;
-    height: 64px;
-    min-height: 64px;
+    height: auto;
+    min-height: 0;
     padding: 0;
     overflow: visible;
   }
+
   .auth-visual::after {
     opacity: 0.52;
     background:
-      radial-gradient(ellipse 82% 78% at 50% 58%, transparent 32%, color-mix(in srgb, var(--obsidian) 22%, transparent) 100%),
-      linear-gradient(180deg, color-mix(in srgb, var(--obsidian) 12%, transparent), transparent 55%, color-mix(in srgb, var(--obsidian) 27%, transparent));
+      radial-gradient(
+        ellipse 82% 78% at 50% 58%,
+        transparent 32%,
+        color-mix(in srgb, var(--obsidian) 22%, transparent) 100%
+      ),
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--obsidian) 12%, transparent),
+        transparent 55%,
+        color-mix(in srgb, var(--obsidian) 27%, transparent)
+      );
   }
+
   .auth-clock {
-    top: 190px;
-    width: 196px; height: 196px; margin: -98px 0 0 -98px;
+    top: calc(50% + 32px);
+    width: 196px;
+    height: 196px;
+    margin: -98px 0 0 -98px;
     --tick-offset: -86px;
     background: color-mix(in srgb, var(--obsidian) 14%, transparent);
     backdrop-filter: blur(1px);
     -webkit-backdrop-filter: blur(1px);
     border-color: color-mix(in srgb, var(--gold) 38%, transparent);
-    box-shadow: inset 0 0 26px color-mix(in srgb, var(--obsidian) 30%, transparent),
+    box-shadow:
+      inset 0 0 26px color-mix(in srgb, var(--obsidian) 30%, transparent),
       0 18px 42px -28px color-mix(in srgb, var(--obsidian) 90%, transparent);
   }
-  .auth-clock-tick { height: 10px; }
-  .orbit-a { top: 190px; width: 252px; height: 252px; margin: -126px 0 0 -126px; }
-  .orbit-b { top: 190px; width: 316px; height: 316px; margin: -158px 0 0 -158px; }
-  .auth-visual-copy {
-    position: absolute; inset: 0; z-index: 4;
-    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-    width: auto; padding: 24px 18px;
-  }
-  .auth-visual-copy .kicker {
-    width: 100%; margin: 0; text-align: center;
-    font-size: 10.5px; letter-spacing: 0.30em;
-  }
-  .auth-visual-title, .auth-visual-sub { display: none; }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .auth-orbit, .auth-mail-badge, .auth-mail-badge i,
-  .otp-box.filled, .otp-boxes.shake, .auth-check i, .auth-spinner { animation: none !important; }
-  .auth-check circle, .auth-check path { animation: none !important; stroke-dashoffset: 0; }
-  .auth-steps-line span { transition: none; }
+  .auth-clock-tick {
+    height: 10px;
+  }
+
+  .orbit-a {
+    top: calc(50% + 32px);
+    width: 252px;
+    height: 252px;
+    margin: -126px 0 0 -126px;
+  }
+
+  .orbit-b {
+    top: calc(50% + 32px);
+    width: 316px;
+    height: 316px;
+    margin: -158px 0 0 -158px;
+  }
+
+  .auth-visual-copy {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    width: auto;
+    padding: 24px 18px;
+  }
+
+  .auth-visual-copy .kicker {
+    width: 100%;
+    margin: 0;
+    text-align: center;
+    font-size: 10.5px;
+    letter-spacing: 0.30em;
+  }
+
+  .auth-visual-title,
+  .auth-visual-sub {
+    display: none;
+  }
 }
 
 /* ============================================================
