@@ -91,12 +91,6 @@ h1, h2, h3 { font-weight: 500; }
 
 /* Header */
 .site-header { position: sticky; top: 0; z-index: 90; background: var(--obsidian); }
-.announce {
-  background: var(--burgundy); color: var(--champagne);
-  display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;
-  padding: 8px 16px; font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; text-align: center;
-}
-.announce i { color: var(--gold); font-style: normal; }
 .header-main { display: flex; align-items: center; gap: 36px; padding-top: 16px; padding-bottom: 16px; }
 .logo { display: flex; align-items: center; gap: 13px; flex-shrink: 0; }
 .logo-text { font-family: var(--serif); font-size: 27px; font-weight: 600; letter-spacing: 0.3em; line-height: 1; display: flex; flex-direction: column; gap: 4px; color: var(--champagne); }
@@ -444,9 +438,6 @@ h1, h2, h3 { font-weight: 500; }
   .category-tile a { aspect-ratio: 3 / 3.8; }
   .trust-grid { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: 1fr; gap: 40px; }
-  .announce { flex-wrap: nowrap; font-size: 10.5px; }
-  .announce span:nth-child(1), .announce i:nth-child(2),
-  .announce span:nth-child(5), .announce i:nth-child(4) { display: none; }
   .logo-text small { display: none; }
   .header-actions { gap: 18px; }
   .icon-btn small { display: none; }
@@ -485,18 +476,11 @@ h1, h2, h3 { font-weight: 500; }
   --radius-pill: 999px;
 }
 
-/* Frosted header + floating curved announcement banner */
+/* Frosted header */
 .site-header {
   background: color-mix(in srgb, var(--obsidian) 82%, transparent);
   backdrop-filter: blur(18px) saturate(1.4);
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
-}
-.announce {
-  margin: 12px 16px 0;
-  border-radius: var(--radius-pill);
-  background: linear-gradient(90deg, var(--burgundy), color-mix(in srgb, var(--burgundy) 55%, var(--obsidian)) 55%, var(--burgundy));
-  border: 1px solid color-mix(in srgb, var(--gold) 38%, transparent);
-  padding: 9px 22px;
 }
 .main-nav { background: transparent; }
 
@@ -576,7 +560,6 @@ h1, h2, h3 { font-weight: 500; }
 @media (max-width: 600px) {
   .hero, .about-hero, .gift-band, .section-alt { margin-left: 10px; margin-right: 10px; border-radius: 28px; }
   .trust-bar { margin-left: 10px; margin-right: 10px; }
-  .announce { margin: 10px 10px 0; }
 }
 .footer-grid > * { min-width: 0; }
 body { overflow-x: clip; }
@@ -599,7 +582,6 @@ body { overflow-x: clip; }
    shrink/expand bounce) and let sticky/fixed layers overlap, so the
    scrolled state now changes colour only — never geometry. */
 .site-header { transition: background-color 0.45s var(--ease-expo); }
-.announce { overflow: hidden; }
 
 /* Hero aurora glows drifting behind the copy */
 .hero { position: relative; }
@@ -889,5 +871,4 @@ button, a { touch-action: manipulation; }
   .card-instalment { font-size: 11px; }
   .logo-text { font-size: 19px; letter-spacing: 0.22em; }
   .sticky-buy-price small { display: none; }
-  .announce { font-size: 9.5px; letter-spacing: 0.1em; }
 }
