@@ -26,7 +26,7 @@ function LiveClock() {
   return (
     <div className="auth-clock" aria-hidden="true">
       {Array.from({ length: 12 }).map((_, i) => (
-        <span key={i} className="auth-clock-tick" style={{ transform: `rotate(${i * 30}deg) translateY(-104px)` }} />
+        <span key={i} className="auth-clock-tick" style={{ '--tick-angle': `${i * 30}deg` }} />
       ))}
       <span className="auth-hand hour" style={{ transform: `rotate(${h * 30}deg)` }} />
       <span className="auth-hand minute" style={{ transform: `rotate(${m * 6}deg)` }} />
