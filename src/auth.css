@@ -344,11 +344,18 @@
 
 /* Mobile account card: keep only the members label and let the live clock read as a soft glass backdrop. */
 @media (max-width: 600px) {
+  .auth-shell { background: transparent; }
+  .auth-card {
+    background: color-mix(in srgb, var(--obsidian) 68%, transparent);
+    backdrop-filter: blur(1px);
+    -webkit-backdrop-filter: blur(1px);
+  }
   .auth-visual {
     display: block;
     height: 300px;
     min-height: 300px;
     padding: 0;
+    overflow: visible;
   }
   .auth-visual::after {
     opacity: 0.52;
@@ -357,7 +364,7 @@
       linear-gradient(180deg, color-mix(in srgb, var(--obsidian) 12%, transparent), transparent 55%, color-mix(in srgb, var(--obsidian) 27%, transparent));
   }
   .auth-clock {
-    top: 59%;
+    top: 405px;
     width: 196px; height: 196px; margin: -98px 0 0 -98px;
     --tick-offset: -86px;
     background: color-mix(in srgb, var(--obsidian) 14%, transparent);
@@ -368,8 +375,8 @@
       0 18px 42px -28px color-mix(in srgb, var(--obsidian) 90%, transparent);
   }
   .auth-clock-tick { height: 10px; }
-  .orbit-a { top: 59%; width: 252px; height: 252px; margin: -126px 0 0 -126px; }
-  .orbit-b { top: 59%; width: 316px; height: 316px; margin: -158px 0 0 -158px; }
+  .orbit-a { top: 405px; width: 252px; height: 252px; margin: -126px 0 0 -126px; }
+  .orbit-b { top: 405px; width: 316px; height: 316px; margin: -158px 0 0 -158px; }
   .auth-visual-copy {
     position: absolute; inset: 0; z-index: 4;
     display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
@@ -400,7 +407,7 @@
    ============================================================ */
 @media (max-width: 860px), (pointer: coarse) {
   /* Frosted glass -> solid obsidian (backdrop blur is the #1 scroll lag) */
-  .site-header, .bottom-nav, .toast, .sticky-buy, .auth-card,
+  .site-header, .bottom-nav, .toast, .sticky-buy,
   .compare-tray, .mobile-menu, .search-form, .mobile-search {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
