@@ -296,13 +296,60 @@ function Header({ s, route }) {
   const [query, setQuery] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [mobileHidden, setMobileHidden] = useState(false);
+  const menuOpenRef = useRef(menuOpen);
+  useEffect(() => { menuOpenRef.current = menuOpen; }, [menuOpen]);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 90);
+    const mobile = window.matchMedia('(max-width: 860px)');
+    let lastY = window.scrollY;
+    let downDistance = 0;
+    let upDistance = 0;
+    const onScroll = () => {
+      const y = Math.max(0, window.scrollY);
+      setScrolled(y > 90);
+      if (!mobile.matches) {
+        setMobileHidden(false);
+        downDistance = 0;
+        upDistance = 0;
+      } else if (menuOpenRef.current || y < 48) {
+        setMobileHidden(false);
+        downDistance = 0;
+        upDistance = 0;
+      } else if (y > lastY) {
+        downDistance += y - lastY;
+        upDistance = 0;
+        if (downDistance >= 12 && y > 110) {
+          setMobileHidden(true);
+          downDistance = 0;
+        }
+      } else if (y < lastY) {
+        upDistance += lastY - y;
+        downDistance = 0;
+        if (upDistance >= 8) {
+          setMobileHidden(false);
+          upDistance = 0;
+        }
+      }
+      lastY = y;
+    };
+    const onResize = () => {
+      lastY = window.scrollY;
+      downDistance = 0;
+      upDistance = 0;
+      if (!mobile.matches) setMobileHidden(false);
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+    };
   }, []);
-  useEffect(() => { setMenuOpen(false); }, [route.raw]);
+  useEffect(() => {
+    setMenuOpen(false);
+    setMobileHidden(false);
+  }, [route.raw]);
   const submitSearch = (e) => {
     e.preventDefault();
     go(`/shop?q=${encodeURIComponent(query.trim())}`);
@@ -314,12 +361,10 @@ function Header({ s, route }) {
   ];
   const isActive = (path) => route.raw === path || (path !== '/' && route.path === path.split('?')[0] && route.raw === path);
   return (
-    <header className={`site-header${scrolled ? ' scrolled' : ''}`}>
-      <div className="announce">
-        <span>Island-wide delivery</span><i aria-hidden="true">·</i>
-        <span>Pay in 3 interest-free instalments</span><i aria-hidden="true">·</i>
-        <span>Original Brand or THASAF Premium — labelled on every watch</span>
-      </div>
+    <header
+      className={`site-header${scrolled ? ' scrolled' : ''}${mobileHidden ? ' mobile-hidden' : ''}`}
+      inert={mobileHidden}
+    >
       <div className="header-main container">
         <button type="button" className="menu-btn" aria-expanded={menuOpen} aria-label="Toggle menu" onClick={() => setMenuOpen((v) => !v)}>
           <span /><span /><span />
