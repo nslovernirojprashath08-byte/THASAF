@@ -352,8 +352,8 @@
   }
   .auth-visual {
     display: block;
-    height: 180px;
-    min-height: 180px;
+    height: 64px;
+    min-height: 64px;
     padding: 0;
     overflow: visible;
   }
@@ -364,7 +364,7 @@
       linear-gradient(180deg, color-mix(in srgb, var(--obsidian) 12%, transparent), transparent 55%, color-mix(in srgb, var(--obsidian) 27%, transparent));
   }
   .auth-clock {
-    top: 285px;
+    top: 190px;
     width: 196px; height: 196px; margin: -98px 0 0 -98px;
     --tick-offset: -86px;
     background: color-mix(in srgb, var(--obsidian) 14%, transparent);
@@ -375,8 +375,8 @@
       0 18px 42px -28px color-mix(in srgb, var(--obsidian) 90%, transparent);
   }
   .auth-clock-tick { height: 10px; }
-  .orbit-a { top: 285px; width: 252px; height: 252px; margin: -126px 0 0 -126px; }
-  .orbit-b { top: 285px; width: 316px; height: 316px; margin: -158px 0 0 -158px; }
+  .orbit-a { top: 190px; width: 252px; height: 252px; margin: -126px 0 0 -126px; }
+  .orbit-b { top: 190px; width: 316px; height: 316px; margin: -158px 0 0 -158px; }
   .auth-visual-copy {
     position: absolute; inset: 0; z-index: 4;
     display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
