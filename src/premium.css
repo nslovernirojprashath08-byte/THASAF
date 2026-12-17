@@ -38,7 +38,7 @@ html, body { overflow-x: clip; }
   position: fixed; inset: 0; z-index: 210; pointer-events: none;
   background:
     radial-gradient(ellipse 70% 55% at 50% 0%, color-mix(in srgb, var(--burgundy) 32%, transparent), transparent 70%),
-    linear-gradient(180deg, #0b0b0e, #060608);
+    linear-gradient(180deg, var(--obsidian), color-mix(in srgb, var(--obsidian) 82%, var(--burgundy)));
   transform: translateY(-101%);
   animation: curtain-sweep 0.92s var(--ease-silk) both;
   will-change: transform;
