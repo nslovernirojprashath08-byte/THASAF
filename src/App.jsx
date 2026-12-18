@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import Intro from './components/Intro.jsx';
 import AccountPage from './components/AccountPage.jsx';
+import AdminPage from './components/AdminPage.jsx';
+import { loadProducts, saveProducts, recordOrder } from './lib/store.js';
 
 /*
  * THASAF store — structure modelled on professional watch retailers
@@ -27,29 +29,29 @@ const img = (name) => IMAGE_FILES[`./assets/images/${name}`];
 /* Launch-preview catalogue. Replace with the real inventory — including real
    brand names for Original Brand pieces — before launch. */
 const PRODUCTS = [
-  { id: 'heritage-gold-40', sku: 'TH-OB-1001', name: 'Heritage Gold 40', gender: 'men', classification: 'original', brand: '', price: 284500, oldPrice: 320000, image: img('hero-watch.jpg'), position: '50% 62%', alt: 'Gold watch with champagne dial and burgundy leather strap', caseSize: '40 mm', strap: 'Burgundy leather', movement: 'Quartz', water: '5 ATM', warranty: '2 years', stock: 'in', featured: true, bestseller: true, features: ['Champagne dial', 'Sapphire-coated glass', '2 year warranty'], note: 'Polished gold case, champagne dial, burgundy leather strap.' },
-  { id: 'obsidian-chronograph-42', sku: 'TH-PC-2001', name: 'Obsidian Chronograph 42', gender: 'men', classification: 'premium', brand: '', price: 68900, oldPrice: 84500, image: img('men-chronograph.jpg'), position: '50% 50%', alt: 'Black and gold chronograph watch with dark dial', caseSize: '42 mm', strap: 'Black leather', movement: 'Quartz chronograph', water: '5 ATM', warranty: '1 year', stock: 'in', featured: true, bestseller: true, features: ['Chronograph', 'Gold subdials', '1 year warranty'], note: 'Obsidian dial with gold subdials and a commanding 42 mm case.' },
-  { id: 'pearl-mesh-32', sku: 'TH-OB-1002', name: 'Pearl Mesh 32', gender: 'women', classification: 'original', brand: '', price: 198000, image: img('women-watch.jpg'), position: '50% 58%', alt: 'Elegant gold watch with mother-of-pearl dial and mesh bracelet', caseSize: '32 mm', strap: 'Gold mesh bracelet', movement: 'Quartz', water: '3 ATM', warranty: '2 years', stock: 'in', featured: true, bestseller: true, features: ['Mother-of-pearl dial', 'Mesh bracelet', '2 year warranty'], note: 'Mother-of-pearl dial on a slim gold mesh bracelet.' },
-  { id: 'burgundy-dress-38', sku: 'TH-PC-2002', name: 'Burgundy Dress 38', gender: 'men', classification: 'premium', brand: '', price: 54900, image: img('gift-watch.jpg'), position: '50% 50%', alt: 'Gold watch with burgundy strap in a black gift box', caseSize: '38 mm', strap: 'Burgundy leather', movement: 'Quartz', water: '3 ATM', warranty: '1 year', stock: 'in', featured: true, features: ['Dress profile', 'Gift presentation', '1 year warranty'], note: 'A refined dress profile, presented ready to gift.' },
-  { id: 'steel-navy-41', sku: 'TH-OB-1003', name: 'Steel Navy 41', gender: 'men', classification: 'original', brand: '', price: 164500, image: img('steel-navy.jpg'), position: '50% 50%', alt: 'Silver stainless-steel watch with navy blue dial', caseSize: '41 mm', strap: 'Stainless-steel bracelet', movement: 'Quartz', water: '10 ATM', warranty: '2 years', stock: 'in', isNew: true, featured: true, features: ['Navy dial', '10 ATM water resistance', '2 year warranty'], note: 'Brushed steel, deep navy dial, everyday versatility.' },
-  { id: 'rose-mesh-30', sku: 'TH-PC-2003', name: 'Rose Mesh 30', gender: 'women', classification: 'premium', brand: '', price: 42900, image: img('rose-gold.jpg'), position: '50% 50%', alt: 'Rose-gold watch with white dial and mesh bracelet', caseSize: '30 mm', strap: 'Rose-gold mesh bracelet', movement: 'Quartz', water: '3 ATM', warranty: '1 year', stock: 'in', featured: true, bestseller: true, features: ['Rose-gold finish', 'Mesh bracelet', '1 year warranty'], note: 'Soft rose gold with a clean white dial.' },
-  { id: 'skeleton-automatic-42', sku: 'TH-OB-1004', name: 'Skeleton Automatic 42', gender: 'men', classification: 'original', brand: '', price: 412000, image: img('skeleton-gold.jpg'), position: '50% 50%', alt: 'Gold automatic skeleton watch showing its movement', caseSize: '42 mm', strap: 'Black leather', movement: 'Automatic', water: '5 ATM', warranty: '2 years', stock: 'low', featured: true, features: ['Automatic movement', 'Skeleton dial', '2 year warranty'], note: 'The movement, on display. Automatic, gold, unmistakable.' },
-  { id: 'noir-minimal-34', sku: 'TH-PC-2004', name: 'Noir Minimal 34', gender: 'women', classification: 'premium', brand: '', price: 38900, oldPrice: 46500, image: img('noir-minimal.jpg'), position: '50% 50%', alt: 'Minimalist black watch with gold indices', caseSize: '34 mm', strap: 'Black leather', movement: 'Quartz', water: '3 ATM', warranty: '1 year', stock: 'in', featured: true, features: ['Minimal dial', 'Gold indices', '1 year warranty'], note: 'Matte black, fine gold indices, nothing unnecessary.' },
-  { id: 'champagne-classic-36', sku: 'TH-PC-2005', name: 'Champagne Classic 36', gender: 'women', classification: 'premium', brand: '', price: 47900, image: img('hero-watch.jpg'), position: '50% 45%', alt: 'Gold watch with champagne dial, close view', caseSize: '36 mm', strap: 'Leather', movement: 'Quartz', water: '3 ATM', warranty: '1 year', stock: 'in', features: ['Champagne dial', 'Fine indices', '1 year warranty'], note: 'Warm champagne dial with fine applied indices.' },
-  { id: 'noir-gold-34', sku: 'TH-OB-1005', name: 'Noir Gold 34', gender: 'women', classification: 'original', brand: '', price: 226000, image: img('women-watch.jpg'), position: '50% 42%', alt: 'Gold mesh watch on dark stone, close view', caseSize: '34 mm', strap: 'Gold mesh bracelet', movement: 'Quartz', water: '3 ATM', warranty: '2 years', stock: 'low', features: ['Evening piece', 'Mesh bracelet', '2 year warranty'], note: 'An evening piece with a stone-set presence.' },
-  { id: 'midnight-steel-40', sku: 'TH-PC-2006', name: 'Midnight Steel 40', gender: 'men', classification: 'premium', brand: '', price: 59800, image: img('men-chronograph.jpg'), position: '50% 38%', alt: 'Dark chronograph watch, close view', caseSize: '40 mm', strap: 'Black leather', movement: 'Quartz chronograph', water: '5 ATM', warranty: '1 year', stock: 'out', features: ['Chronograph', 'Dark dial', '1 year warranty'], note: 'Midnight tones with a chronograph heart.' },
-  { id: 'pearl-evening-28', sku: 'TH-OB-1006', name: 'Pearl Evening 28', gender: 'women', classification: 'original', brand: '', price: 248000, image: img('rose-gold.jpg'), position: '50% 42%', alt: 'Rose-gold mesh watch, close view', caseSize: '28 mm', strap: 'Mesh bracelet', movement: 'Quartz', water: '3 ATM', warranty: '2 years', stock: 'in', isNew: true, features: ['Petite case', 'Mesh bracelet', '2 year warranty'], note: 'A petite 28 mm case, finished like jewellery.' },
+  { id: 'heritage-gold-40', sku: 'TH-OB-1001', name: 'Heritage Gold 40', gender: 'men', classification: 'original', brand: '', price: 284500, oldPrice: 320000, imageName: 'hero-watch.jpg', image: img('hero-watch.jpg'), position: '50% 62%', alt: 'Gold watch with champagne dial and burgundy leather strap', caseSize: '40 mm', strap: 'Burgundy leather', movement: 'Quartz', water: '5 ATM', warranty: '2 years', stock: 'in', featured: true, bestseller: true, features: ['Champagne dial', 'Sapphire-coated glass', '2 year warranty'], note: 'Polished gold case, champagne dial, burgundy leather strap.' },
+  { id: 'obsidian-chronograph-42', sku: 'TH-PC-2001', name: 'Obsidian Chronograph 42', gender: 'men', classification: 'premium', brand: '', price: 68900, oldPrice: 84500, imageName: 'men-chronograph.jpg', image: img('men-chronograph.jpg'), position: '50% 50%', alt: 'Black and gold chronograph watch with dark dial', caseSize: '42 mm', strap: 'Black leather', movement: 'Quartz chronograph', water: '5 ATM', warranty: '1 year', stock: 'in', featured: true, bestseller: true, features: ['Chronograph', 'Gold subdials', '1 year warranty'], note: 'Obsidian dial with gold subdials and a commanding 42 mm case.' },
+  { id: 'pearl-mesh-32', sku: 'TH-OB-1002', name: 'Pearl Mesh 32', gender: 'women', classification: 'original', brand: '', price: 198000, imageName: 'women-watch.jpg', image: img('women-watch.jpg'), position: '50% 58%', alt: 'Elegant gold watch with mother-of-pearl dial and mesh bracelet', caseSize: '32 mm', strap: 'Gold mesh bracelet', movement: 'Quartz', water: '3 ATM', warranty: '2 years', stock: 'in', featured: true, bestseller: true, features: ['Mother-of-pearl dial', 'Mesh bracelet', '2 year warranty'], note: 'Mother-of-pearl dial on a slim gold mesh bracelet.' },
+  { id: 'burgundy-dress-38', sku: 'TH-PC-2002', name: 'Burgundy Dress 38', gender: 'men', classification: 'premium', brand: '', price: 54900, imageName: 'gift-watch.jpg', image: img('gift-watch.jpg'), position: '50% 50%', alt: 'Gold watch with burgundy strap in a black gift box', caseSize: '38 mm', strap: 'Burgundy leather', movement: 'Quartz', water: '3 ATM', warranty: '1 year', stock: 'in', featured: true, features: ['Dress profile', 'Gift presentation', '1 year warranty'], note: 'A refined dress profile, presented ready to gift.' },
+  { id: 'steel-navy-41', sku: 'TH-OB-1003', name: 'Steel Navy 41', gender: 'men', classification: 'original', brand: '', price: 164500, imageName: 'steel-navy.jpg', image: img('steel-navy.jpg'), position: '50% 50%', alt: 'Silver stainless-steel watch with navy blue dial', caseSize: '41 mm', strap: 'Stainless-steel bracelet', movement: 'Quartz', water: '10 ATM', warranty: '2 years', stock: 'in', isNew: true, featured: true, features: ['Navy dial', '10 ATM water resistance', '2 year warranty'], note: 'Brushed steel, deep navy dial, everyday versatility.' },
+  { id: 'rose-mesh-30', sku: 'TH-PC-2003', name: 'Rose Mesh 30', gender: 'women', classification: 'premium', brand: '', price: 42900, imageName: 'rose-gold.jpg', image: img('rose-gold.jpg'), position: '50% 50%', alt: 'Rose-gold watch with white dial and mesh bracelet', caseSize: '30 mm', strap: 'Rose-gold mesh bracelet', movement: 'Quartz', water: '3 ATM', warranty: '1 year', stock: 'in', featured: true, bestseller: true, features: ['Rose-gold finish', 'Mesh bracelet', '1 year warranty'], note: 'Soft rose gold with a clean white dial.' },
+  { id: 'skeleton-automatic-42', sku: 'TH-OB-1004', name: 'Skeleton Automatic 42', gender: 'men', classification: 'original', brand: '', price: 412000, imageName: 'skeleton-gold.jpg', image: img('skeleton-gold.jpg'), position: '50% 50%', alt: 'Gold automatic skeleton watch showing its movement', caseSize: '42 mm', strap: 'Black leather', movement: 'Automatic', water: '5 ATM', warranty: '2 years', stock: 'low', featured: true, features: ['Automatic movement', 'Skeleton dial', '2 year warranty'], note: 'The movement, on display. Automatic, gold, unmistakable.' },
+  { id: 'noir-minimal-34', sku: 'TH-PC-2004', name: 'Noir Minimal 34', gender: 'women', classification: 'premium', brand: '', price: 38900, oldPrice: 46500, imageName: 'noir-minimal.jpg', image: img('noir-minimal.jpg'), position: '50% 50%', alt: 'Minimalist black watch with gold indices', caseSize: '34 mm', strap: 'Black leather', movement: 'Quartz', water: '3 ATM', warranty: '1 year', stock: 'in', featured: true, features: ['Minimal dial', 'Gold indices', '1 year warranty'], note: 'Matte black, fine gold indices, nothing unnecessary.' },
+  { id: 'champagne-classic-36', sku: 'TH-PC-2005', name: 'Champagne Classic 36', gender: 'women', classification: 'premium', brand: '', price: 47900, imageName: 'hero-watch.jpg', image: img('hero-watch.jpg'), position: '50% 45%', alt: 'Gold watch with champagne dial, close view', caseSize: '36 mm', strap: 'Leather', movement: 'Quartz', water: '3 ATM', warranty: '1 year', stock: 'in', features: ['Champagne dial', 'Fine indices', '1 year warranty'], note: 'Warm champagne dial with fine applied indices.' },
+  { id: 'noir-gold-34', sku: 'TH-OB-1005', name: 'Noir Gold 34', gender: 'women', classification: 'original', brand: '', price: 226000, imageName: 'women-watch.jpg', image: img('women-watch.jpg'), position: '50% 42%', alt: 'Gold mesh watch on dark stone, close view', caseSize: '34 mm', strap: 'Gold mesh bracelet', movement: 'Quartz', water: '3 ATM', warranty: '2 years', stock: 'low', features: ['Evening piece', 'Mesh bracelet', '2 year warranty'], note: 'An evening piece with a stone-set presence.' },
+  { id: 'midnight-steel-40', sku: 'TH-PC-2006', name: 'Midnight Steel 40', gender: 'men', classification: 'premium', brand: '', price: 59800, imageName: 'men-chronograph.jpg', image: img('men-chronograph.jpg'), position: '50% 38%', alt: 'Dark chronograph watch, close view', caseSize: '40 mm', strap: 'Black leather', movement: 'Quartz chronograph', water: '5 ATM', warranty: '1 year', stock: 'out', features: ['Chronograph', 'Dark dial', '1 year warranty'], note: 'Midnight tones with a chronograph heart.' },
+  { id: 'pearl-evening-28', sku: 'TH-OB-1006', name: 'Pearl Evening 28', gender: 'women', classification: 'original', brand: '', price: 248000, imageName: 'rose-gold.jpg', image: img('rose-gold.jpg'), position: '50% 42%', alt: 'Rose-gold mesh watch, close view', caseSize: '28 mm', strap: 'Mesh bracelet', movement: 'Quartz', water: '3 ATM', warranty: '2 years', stock: 'in', isNew: true, features: ['Petite case', 'Mesh bracelet', '2 year warranty'], note: 'A petite 28 mm case, finished like jewellery.' },
 ];
 
 const rs = (n) => `Rs. ${n.toLocaleString('en-LK')}`;
 const instalment = (n) => `or 3 × ${rs(Math.round(n / 3))} interest-free`;
-const classLabel = (c) => (c === 'original' ? 'Original Brand' : 'THASAF Premium Collection');
+const classLabel = (c) => (c === 'original' ? 'Original Brand' : c === 'other' ? 'Other Brands' : c === 'premium' ? 'THASAF Premium Collection' : c);
 /* A brand name only ever shows for Original Brand pieces that carry a real one. */
-const brandName = (p) => (p.classification === 'original' && p.brand && p.brand.trim() ? p.brand.trim() : '');
+const brandName = (p) => ((p.classification === 'original' || p.classification === 'other') && p.brand && p.brand.trim() ? p.brand.trim() : '');
 const eyebrow = (p, genderLabel) => [brandName(p), classLabel(p.classification), genderLabel].filter(Boolean).join(' · ');
 const stockLabel = (s) => (s === 'in' ? 'In stock' : s === 'low' ? 'Low stock' : 'Sold out');
 const go = (path) => { window.location.hash = path; };
-const productById = (id) => PRODUCTS.find((p) => p.id === id);
+const withImage = (p) => ({ ...p, image: img(p.imageName || 'hero-watch.jpg'), stock: p.qty === 0 ? 'out' : p.qty <= (p.lowThreshold ?? 3) ? 'low' : 'in' });
 
 function useHashRoute() {
   const parse = () => {
@@ -356,7 +358,7 @@ function Header({ s, route }) {
   };
   const nav = [
     ['Home', '/'], ['Shop all', '/shop'], ['For Him', '/shop?gender=men'], ['For Her', '/shop?gender=women'],
-    ['Original Brands', '/shop?class=original'], ['Premium Collection', '/shop?class=premium'],
+    ['Original Brands', '/shop?class=original'], ['Premium Collection', '/shop?class=premium'], ['Other Brands', '/shop?class=other'],
     ['About', '/about'], ['Contact', '/contact'],
   ];
   const isActive = (path) => route.raw === path || (path !== '/' && route.path === path.split('?')[0] && route.raw === path);
@@ -570,8 +572,8 @@ function HomePage({ s, revealed }) {
   const heroCopyY = useTransform(scrollY, [0, 700], [0, reduce ? 0 : -28]);
   const [giftWho, setGiftWho] = useState('any');
   const [giftBudget, setGiftBudget] = useState('100000');
-  const featured = PRODUCTS.filter((p) => p.featured);
-  const bestsellers = PRODUCTS.filter((p) => p.bestseller);
+  const featured = s.products.filter((p) => p.featured);
+  const bestsellers = s.products.filter((p) => p.bestseller);
   const heroContainer = { hidden: {}, show: { transition: { staggerChildren: reduce ? 0 : 0.08 } } };
   const heroItem = {
     hidden: { opacity: 0, transform: 'translateY(26px)' },
@@ -797,11 +799,12 @@ function ShopPage({ s, params }) {
   const title = saleOnly ? 'Sale' : query ? `Results for “${params.get('q')}”`
     : gender === 'men' ? "Men's watches" : gender === 'women' ? "Women's watches"
     : classification === 'original' ? 'Original Brand Watches'
-    : classification === 'premium' ? 'THASAF Premium Collection' : 'All watches';
+    : classification === 'premium' ? 'THASAF Premium Collection'
+    : classification === 'other' ? 'Other Brands' : 'All watches';
 
   const results = useMemo(() => {
     const [, , min, max] = PRICE_RANGES.find(([id]) => id === priceRange) || PRICE_RANGES[0];
-    const filtered = PRODUCTS.filter((p) =>
+    const filtered = s.products.filter((p) =>
       (gender === 'all' || p.gender === gender) &&
       (classification === 'all' || p.classification === classification) &&
       p.price >= min && p.price < max && p.price <= maxPrice &&
@@ -843,7 +846,7 @@ function ShopPage({ s, params }) {
         </button>
         <aside className={`shop-filters${filtersOpen ? ' open' : ''}`} aria-label="Product filters">
           {radioGroup('Category', gender, setGender, [['all', 'All watches'], ['men', 'Men'], ['women', 'Women']])}
-          {radioGroup('Classification', classification, setClassification, [['all', 'Both collections'], ['original', 'Original Brand'], ['premium', 'THASAF Premium']])}
+          {radioGroup('Classification', classification, setClassification, [['all', 'All sections'], ['original', 'Original Brand'], ['premium', 'THASAF Premium'], ['other', 'Other Brands']])}
           {radioGroup('Price', priceRange, setPriceRange, PRICE_RANGES.map(([id, label]) => [id, label]))}
           <fieldset className="filter-group">
             <legend>Availability</legend>
@@ -861,7 +864,7 @@ function ShopPage({ s, params }) {
         </aside>
         <div className="shop-main">
           <div className="shop-toolbar">
-            <p>Showing {results.length} of {PRODUCTS.length} watches</p>
+            <p>Showing {results.length} of {s.products.length} watches</p>
             <label>
               Sort by
               <select value={sort} onChange={(e) => setSort(e.target.value)}>
@@ -905,7 +908,7 @@ function Accordion({ title, children, defaultOpen = false }) {
 
 function ProductPage({ s, id }) {
   const reduceMotionGallery = useReducedMotion();
-  const product = productById(id);
+  const product = s.productById(id);
   const [qty, setQty] = useState(1);
   const [view, setView] = useState(0);
   useEffect(() => { setQty(1); setView(0); }, [id]);
@@ -920,7 +923,7 @@ function ProductPage({ s, id }) {
   }
   const soldOut = product.stock === 'out';
   const views = [product.position, '50% 38%', '50% 72%'];
-  const related = PRODUCTS.filter((p) => p.id !== product.id && (p.gender === product.gender || p.classification === product.classification)).slice(0, 4);
+  const related = s.products.filter((p) => p.id !== product.id && (p.gender === product.gender || p.classification === product.classification)).slice(0, 4);
   const specs = [
     ['Classification', classLabel(product.classification)],
     ['SKU', product.sku],
@@ -1154,6 +1157,9 @@ function CheckoutPage({ s }) {
         onSubmit={(e) => {
           e.preventDefault();
           const orderNo = `TH-${Date.now().toString().slice(-6)}`;
+          recordOrder({ id: orderNo, date: new Date().toISOString(), demo: false, status: 'new',
+            items: s.bagItems.map(({ product, qty }) => ({ name: product.name, classification: product.classification, brand: product.brand || '', price: product.price, qty })),
+            total: s.bagTotal });
           s.clearBag();
           setPlaced(orderNo);
           window.scrollTo({ top: 0 });
@@ -1221,7 +1227,7 @@ function CheckoutPage({ s }) {
 }
 
 function WishlistPage({ s }) {
-  const items = PRODUCTS.filter((p) => s.favourites.has(p.id));
+  const items = s.products.filter((p) => s.favourites.has(p.id));
   return (
     <>
       <Breadcrumbs items={[{ label: 'Home', path: '/' }, { label: 'Wishlist' }]} />
@@ -1389,6 +1395,9 @@ export default function App() {
     return hash === '' || hash === '/';
   });
   const [revealed, setRevealed] = useState(() => !introPlaying);
+  const [products, setProductsRaw] = useState(() => loadProducts(PRODUCTS).map(withImage));
+  const setProducts = (next) => { const list = typeof next === 'function' ? next(products) : next; const mapped = list.map(withImage); setProductsRaw(mapped); saveProducts(mapped); };
+  const productById = (id) => products.find((p) => p.id === id);
   const [favourites, setFavourites] = useState(() => new Set());
   const [bag, setBag] = useState({});
   const [compare, setCompare] = useState([]);
@@ -1430,6 +1439,7 @@ export default function App() {
       '/contact': 'Contact Us | THASAF',
       '/faq': 'FAQ & Policies | THASAF',
       '/account': 'Your Account | THASAF',
+      '/admin': 'Admin | THASAF',
     };
     if (route.path.startsWith('/product/')) {
       const p = productById(route.path.split('/')[2]);
@@ -1458,7 +1468,7 @@ export default function App() {
   const bagTotal = bagItems.reduce((sum, i) => sum + i.qty * i.product.price, 0);
 
   const s = {
-    favourites, compare, bagItems, bagCount, bagTotal, user,
+    favourites, compare, bagItems, bagCount, bagTotal, user, products, setProducts, productById, img, rs,
     signIn(nextUser) {
       setUser(nextUser);
       try { localStorage.setItem('thasaf-user', JSON.stringify(nextUser)); } catch { /* private mode */ }
@@ -1509,6 +1519,7 @@ export default function App() {
   else if (route.path === '/contact') page = <ContactPage />;
   else if (route.path === '/faq') page = <ContactPage faqOnly />;
   else if (route.path === '/account') page = <AccountPage s={s} go={go} />;
+  else if (route.path === '/admin') page = <AdminPage s={s} go={go} />;
   else page = (
     <div className="container empty-state page-empty">
       <h1>Page not found</h1>
