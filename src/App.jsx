@@ -452,6 +452,7 @@ function Footer() {
           <a href="#/faq">Warranty</a>
           <a href="#/faq">Instalment plans</a>
           <a href="#/faq">FAQ</a>
+          <a href="#/admin">Admin</a>
           <a href="#/cart">Your cart</a>
         </nav>
         <div className="footer-news">
