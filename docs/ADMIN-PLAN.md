@@ -1,12 +1,15 @@
 # THASAF Admin — dummy now, professional later
 
-Live at `#/admin` (dummy password shown on the login screen).
+Live at `#/admin`. Dummy staff accounts are defined in `src/components/AdminPage.jsx` (administrator = owner, staff01 = manager) — change them before public launch; they are visible in the code until the professional backend.
 
 ## What works today (dummy, browser-local)
 - **Authorization:** staff login with roles — Owner (full), Manager
   (catalogue/orders/alerts), Viewer (read-only). Role gates the UI.
 - **Sections & brands:** Original Brand Watches, THASAF Premium
-  Collection and **Other Brands** are built in; add/delete custom
+  Collection and **Other Brands** are built in. Other Brands (and any
+  custom section) appears in the top navigation and shop filters only
+  while at least one watch is categorized under it, and disappears
+  automatically when the last one is removed. Add/delete custom
   sections and brands (e.g. local watch brands) and assign watches.
 - **Watches:** add, edit, delete; price, stock qty, low-stock
   threshold, demand score, photo, specs, featured/bestseller, lost flag.
