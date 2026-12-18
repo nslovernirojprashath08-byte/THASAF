@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTra
 import Intro from './components/Intro.jsx';
 import AccountPage from './components/AccountPage.jsx';
 import AdminPage from './components/AdminPage.jsx';
-import { loadProducts, saveProducts, recordOrder } from './lib/store.js';
+import { loadAdmin, loadProducts, saveProducts, recordOrder } from './lib/store.js';
 
 /*
  * THASAF store — structure modelled on professional watch retailers
@@ -358,7 +358,10 @@ function Header({ s, route }) {
   };
   const nav = [
     ['Home', '/'], ['Shop all', '/shop'], ['For Him', '/shop?gender=men'], ['For Her', '/shop?gender=women'],
-    ['Original Brands', '/shop?class=original'], ['Premium Collection', '/shop?class=premium'], ['Other Brands', '/shop?class=other'],
+    ['Original Brands', '/shop?class=original'], ['Premium Collection', '/shop?class=premium'],
+    ...[...new Set(s.products.map((p) => p.classification))]
+      .filter((c) => c !== 'original' && c !== 'premium')
+      .map((c) => [loadAdmin().sections.find((x) => x.id === c)?.name || classLabel(c), `/shop?class=${c}`]),
     ['About', '/about'], ['Contact', '/contact'],
   ];
   const isActive = (path) => route.raw === path || (path !== '/' && route.path === path.split('?')[0] && route.raw === path);
@@ -846,7 +849,7 @@ function ShopPage({ s, params }) {
         </button>
         <aside className={`shop-filters${filtersOpen ? ' open' : ''}`} aria-label="Product filters">
           {radioGroup('Category', gender, setGender, [['all', 'All watches'], ['men', 'Men'], ['women', 'Women']])}
-          {radioGroup('Classification', classification, setClassification, [['all', 'All sections'], ['original', 'Original Brand'], ['premium', 'THASAF Premium'], ['other', 'Other Brands']])}
+          {radioGroup('Classification', classification, setClassification, [['all', 'All sections'], ['original', 'Original Brand'], ['premium', 'THASAF Premium'], ...[...new Set(s.products.map((p) => p.classification))].filter((c) => c !== 'original' && c !== 'premium').map((c) => [c, loadAdmin().sections.find((x) => x.id === c)?.name || classLabel(c)])])}
           {radioGroup('Price', priceRange, setPriceRange, PRICE_RANGES.map(([id, label]) => [id, label]))}
           <fieldset className="filter-group">
             <legend>Availability</legend>
