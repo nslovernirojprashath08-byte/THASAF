@@ -9,7 +9,12 @@ import { loadAdmin, saveAdmin } from '../lib/store.js';
  * this UI and the store interface stay the same.
  */
 
-const DEMO_PASSWORD = 'thasaf-admin';
+/* Dummy staff accounts until the professional backend (docs/ADMIN-PLAN.md).
+   Change these before any public launch — they are visible in the code. */
+const STAFF_ACCOUNTS = {
+  'administrator@gmail.com': { password: 'admin0001', role: 'owner' },
+  'staff01@gmail.com': { password: 'staff0001', role: 'manager' },
+};
 const rs = (n) => `Rs. ${Math.round(n).toLocaleString('en-LK')}`;
 const dayKey = (iso) => new Date(iso).toDateString();
 const IMAGES = ['hero-watch.jpg', 'men-chronograph.jpg', 'women-watch.jpg', 'gift-watch.jpg',
@@ -213,28 +218,20 @@ const blankWatch = () => ({ id: '', name: '', sku: `TH-${Date.now().toString().s
 function AdminLogin({ onLogin }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState('owner');
   const [error, setError] = useState('');
   return (
     <div className="container admin-login">
       <p className="kicker">THASAF Admin</p>
       <h1>Authorization</h1>
-      <p className="admin-sub">Staff only. Dummy login for now — password is <strong>{DEMO_PASSWORD}</strong>. Professional version uses real accounts with server-checked roles.</p>
+      <p className="admin-sub">Staff only. Sign in with your administrator or staff account.</p>
       <form onSubmit={(e) => {
         e.preventDefault();
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError('Enter a valid staff email.');
-        if (password !== DEMO_PASSWORD) return setError('Wrong admin password.');
-        onLogin({ email, role });
+        const account = STAFF_ACCOUNTS[email.trim().toLowerCase()];
+        if (!account || account.password !== password) return setError('Wrong email or password.');
+        onLogin({ email: email.trim().toLowerCase(), role: account.role });
       }}>
         <label>Staff email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@thasaf.lk" required /></label>
         <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
-        <label>Role
-          <select value={role} onChange={(e) => setRole(e.target.value)}>
-            <option value="owner">Owner — full access</option>
-            <option value="manager">Manager — catalogue, orders, alerts</option>
-            <option value="viewer">Viewer — read-only reports</option>
-          </select>
-        </label>
         {error && <p className="auth-error" role="alert">{error}</p>}
         <button type="submit" className="btn btn-gold"><span>Enter admin panel</span></button>
       </form>
