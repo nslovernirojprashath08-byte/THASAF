@@ -482,3 +482,10 @@
   /* Route curtain: same sweep, less time covering the screen */
   .route-curtain { animation-duration: 0.55s !important; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-orbit, .auth-mail-badge, .auth-mail-badge i,
+  .otp-box.filled, .otp-boxes.shake, .auth-check i, .auth-spinner { animation: none !important; }
+  .auth-check circle, .auth-check path { animation: none !important; stroke-dashoffset: 0; }
+  .auth-steps-line span { transition: none; }
+}
