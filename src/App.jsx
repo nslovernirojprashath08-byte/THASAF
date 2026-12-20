@@ -1537,7 +1537,7 @@ export default function App() {
       {introPlaying && <Intro onReveal={onReveal} onDone={onIntroDone} />}
       <a className="skip-link" href="#/shop">Skip to shop</a>
       <ScrollProgress />
-      <Header s={s} route={route} />
+      {route.path !== '/admin' && <Header s={s} route={route} />}
       {!reduce && <RouteCurtain seq={navSeq} path={route.path} />}
       <AnimatePresence mode="wait">
         <motion.main
@@ -1550,7 +1550,7 @@ export default function App() {
           {page}
         </motion.main>
       </AnimatePresence>
-      <Footer />
+      {route.path !== '/admin' && <Footer />}
       {route.path.startsWith('/product/') && (() => {
         const product = productById(route.path.split('/')[2]);
         if (!product) return null;
