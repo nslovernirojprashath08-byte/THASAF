@@ -1,5 +1,5 @@
 import { jsPDF } from 'jspdf';
-import logoUrl from '../assets/logo.jpg';
+import { LOGO_DATA_URL } from './logoData.js';
 
 /* THASAF admin PDF report — generated in the browser from live admin data.
    Plain Helvetica throughout so every number stays easy to read. */
@@ -8,15 +8,7 @@ const rs = (n) => `Rs. ${Math.round(n).toLocaleString('en-LK')}`;
 const INK = [37, 38, 34], MUTED = [136, 137, 129], GOLD = [178, 138, 80],
   LINE = [233, 231, 224], PAPER = [251, 250, 248], RED = [169, 87, 79], GREEN = [71, 122, 99];
 
-async function logoDataUrl() {
-  const res = await fetch(logoUrl);
-  const blob = await res.blob();
-  return new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.readAsDataURL(blob);
-  });
-}
+const logoDataUrl = async () => LOGO_DATA_URL;
 
 export async function generateReportPdf({ periodLabel, report, orders, products, sections, alerts, bySection }) {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
