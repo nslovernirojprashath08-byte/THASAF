@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { loadAdmin, saveAdmin } from '../lib/store.js';
+import { generateReportPdf } from '../lib/reportPdf.js';
 
 /*
  * THASAF Admin — dummy authorization for now.
@@ -62,6 +63,14 @@ export default function AdminPage({ s, go }) {
 
   const periods = { today: [0, 0], yesterday: [1, 1], week: [6, 0], month: [29, 0] };
   const report = salesIn(admin.orders, ...periods[period]);
+  const periodLabel = period === 'week' ? 'This week' : period === 'month' ? 'Last 30 days'
+    : period[0].toUpperCase() + period.slice(1);
+  const periodOrders = admin.orders.filter((o) => {
+    const [fromDays, toDays] = periods[period];
+    const from = new Date(); from.setDate(from.getDate() - fromDays); from.setHours(0, 0, 0, 0);
+    const to = new Date(); to.setDate(to.getDate() - toDays); to.setHours(23, 59, 59, 999);
+    const d = new Date(o.date); return d >= from && d <= to;
+  });
   const bySection = {};
   admin.orders.forEach((o) => o.items.forEach((i) => {
     bySection[i.classification] = (bySection[i.classification] || 0) + i.price * i.qty;
@@ -186,6 +195,11 @@ export default function AdminPage({ s, go }) {
         <>
           <div className="admin-row-between">
             <h2 className="admin-h2">Sales reports</h2>
+            <button type="button" className="admin-add-btn" onClick={() => generateReportPdf({
+              periodLabel, report, orders: periodOrders, products: s.products,
+              sections: admin.sections, alerts, bySection,
+            }).then(() => setNotice(`PDF report for ${periodLabel.toLowerCase()} downloaded.`))}>
+              Download PDF report</button>
             <div className="admin-periods">
               {Object.keys(periods).map((id) => (
                 <button key={id} type="button" className={period === id ? 'is-active' : ''} onClick={() => setPeriod(id)}>
@@ -204,7 +218,7 @@ export default function AdminPage({ s, go }) {
           </div>
           <div className="admin-table-wrap"><table className="admin-table">
             <thead><tr><th>Order</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th></tr></thead>
-            <tbody>{admin.orders.slice(0, 20).map((o) => (
+            <tbody>{periodOrders.slice(0, 20).map((o) => (
               <tr key={o.id}><td><strong>{o.id}</strong>{o.demo && <small>demo order</small>}</td>
                 <td>{new Date(o.date).toLocaleDateString('en-LK')}</td>
                 <td>{o.items.map((i) => `${i.name} × ${i.qty}`).join(', ')}</td>
