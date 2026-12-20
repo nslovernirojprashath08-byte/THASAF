@@ -77,33 +77,53 @@ export default function AdminPage({ s, go }) {
     setEditing(null); setNotice(`${watch.name} saved — it is live in the shop now.`);
   };
 
+  const navItems = [['dashboard', 'Overview', '◫'], ['watches', 'Watches', '◷'],
+    ['brands', 'Sections & brands', '▧'], ['reports', 'Reports', '▥'],
+    ['alerts', 'Alerts', '♧'], ['settings', 'Notifications & audit', '⚙']];
+  const tabLabel = navItems.find(([id]) => id === tab)?.[1] || 'Overview';
+
   return (
-    <div className="container admin">
-      <div className="admin-head">
-        <div>
-          <p className="kicker">THASAF Admin</p>
-          <h1>Control room</h1>
-          <p className="admin-sub">{session.email} · role: <strong>{session.role}</strong>{!canEdit && ' (read-only)'}</p>
-        </div>
-        <div className="admin-head-actions">
-          <button type="button" className="btn btn-dark" onClick={() => go('/shop')}><span>View shop</span></button>
-          <button type="button" className="auth-signout" onClick={() => { sessionStorage.removeItem('thasaf-admin'); setSession(null); }}>Sign out</button>
-        </div>
-      </div>
-
-      <p className="auth-demo" role="note">Dummy admin — data saves in this browser only. Professional version connects a real database + roles; see docs/ADMIN-PLAN.md. Demo orders are labelled.</p>
-      {notice && <p className="admin-notice" role="status">{notice}</p>}
-
-      <nav className="admin-tabs" aria-label="Admin sections">
-        {[['dashboard', 'Dashboard'], ['watches', 'Watches'], ['brands', 'Sections & brands'],
-          ['reports', 'Sales reports'], ['alerts', `Alerts (${alerts.length})`], ['settings', 'Notifications & audit']]
-          .map(([id, label]) => (
-            <button key={id} type="button" className={tab === id ? 'is-active' : ''} onClick={() => setTab(id)}>{label}</button>
+    <div className="admin-shell">
+      <aside className="admin-sidebar">
+        <a className="admin-brand" href="#/admin"><span className="admin-brand-mark">T</span>
+          <span><strong>THASAF</strong><small>ADMIN STUDIO</small></span></a>
+        <div className="admin-store-switch"><span className="admin-store-dot" />
+          <span><b>THASAF Watches</b><small>Demo workspace</small></span><span className="admin-chevron">⌄</span></div>
+        <div className="admin-nav-label">WORKSPACE</div>
+        <nav className="admin-nav" aria-label="Admin sections">
+          {navItems.map(([id, label, icon]) => (
+            <button key={id} type="button" className={tab === id ? 'is-active' : ''} onClick={() => setTab(id)}>
+              <span className="admin-nav-icon">{icon}</span>{label}
+              {id === 'alerts' && alerts.length > 0 && <span className="admin-nav-count">{alerts.length}</span>}
+            </button>
           ))}
-      </nav>
+        </nav>
+        <div className="admin-sidebar-bottom">
+          <div className="admin-help-card"><span>✳</span><b>Need a hand?</b>
+            <p>Dummy admin — data saves in this browser only until the professional backend.</p>
+            <button type="button" onClick={() => go('/shop')}>View shop <span>↗</span></button></div>
+          <div className="admin-profile"><div className="admin-avatar">{session.email.charAt(0).toUpperCase()}</div>
+            <span><b>{session.email}</b><small>{session.role} access{!canEdit && ' · read-only'}</small></span>
+            <button type="button" className="admin-signout" onClick={() => { sessionStorage.removeItem('thasaf-admin'); setSession(null); }}>Sign out</button></div>
+        </div>
+      </aside>
+      <main className="admin-main">
+        <header className="admin-topbar">
+          <div className="admin-crumbs"><span>THASAF</span><i>/</i><b>{tabLabel}</b></div>
+          <div className="admin-top-actions"><span className="admin-demo-pill"><span /> DEMO DATA</span>
+            <button type="button" className="admin-icon-btn" aria-label="Alerts" onClick={() => setTab('alerts')}>♧{alerts.length > 0 && <em />}</button>
+            <div className="admin-top-avatar">{session.email.charAt(0).toUpperCase()}</div></div>
+        </header>
+        <p className="admin-sub admin-session-line">{session.email} · role: <strong>{session.role}</strong></p>
+        <p className="auth-demo admin-demo-notice" role="note"><span>ⓘ</span><span><b>Preview only.</b> Dummy admin — data saves in this browser only. Professional version connects a real database + server-checked roles. Demo orders are labelled.</span></p>
+        {notice && <p className="admin-notice" role="status">{notice}</p>}
 
       {tab === 'dashboard' && (
         <>
+          <p className="admin-date">{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase()}</p>
+          <div className="admin-page-head"><div><h1>Good {new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 17 ? 'afternoon' : 'evening'}, Admin</h1>
+          <p>Here's a snapshot of your store activity. Demo orders are labelled.</p></div>
+          <button type="button" className="admin-add-btn" onClick={() => { setTab('watches'); setEditing({}); }}>+ Add a watch</button></div>
           <div className="admin-cards">
             {[['Today', salesIn(admin.orders, 0)], ['Yesterday', salesIn(admin.orders, 1, 1)],
               ['This week', salesIn(admin.orders, 6)], ['Last 30 days', salesIn(admin.orders, 29)]].map(([label, r]) => (
@@ -205,6 +225,7 @@ export default function AdminPage({ s, go }) {
       {tab === 'settings' && (
         <Settings admin={admin} setAdmin={setAdmin} audit={audit} canEdit={canEdit} alerts={alerts} setNotice={setNotice} />
       )}
+      </main>
     </div>
   );
 }
@@ -220,7 +241,7 @@ function AdminLogin({ onLogin }) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   return (
-    <div className="container admin-login">
+    <div className="admin-login-wrap"><div className="admin-login">
       <p className="kicker">THASAF Admin</p>
       <h1>Authorization</h1>
       <p className="admin-sub">Staff only. Sign in with your administrator or staff account.</p>
@@ -232,17 +253,17 @@ function AdminLogin({ onLogin }) {
       }}>
         <label>Staff email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@thasaf.lk" required /></label>
         <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
-        {error && <p className="auth-error" role="alert">{error}</p>}
-        <button type="submit" className="btn btn-gold"><span>Enter admin panel</span></button>
+        {error && <p className="admin-error" role="alert">{error}</p>}
+        <button type="submit">Enter admin panel</button>
       </form>
-    </div>
+    </div></div>
   );
 }
 
 function AlertList({ alerts }) {
   if (!alerts.length) return <p className="admin-empty">All clear — no active alerts.</p>;
   return <ul className="admin-alerts">{alerts.map((a, i) => (
-    <li key={i} className={`is-${a.level}`}><span>{a.type}</span>{a.text}</li>
+    <li key={i} className={a.level}><span className="admin-alert-type">{a.type}</span>{a.text}</li>
   ))}</ul>;
 }
 
